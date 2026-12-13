@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { ShiftDay, ShiftRequest } from '../api/types'
+import type { AttendanceRecord, ShiftDay, ShiftRequest } from '../api/types'
 import type { QueuedRequest } from '../composables/useShiftRequests'
 import {
   apiDateKey,
   daysOfMonth,
+  endOfMonth,
   formatMonth,
   formatTime,
   formatWeekdayShort,
@@ -12,10 +13,12 @@ import {
   startOfMonth,
   toDateKey,
 } from '../domain/dates'
+import { formatCurrency, formatHours, summarizePeriod, workedSecondsByDay } from '../domain/hours'
 import { decodeKind, describeRequest } from '../domain/requests'
 
 const props = defineProps<{
   shifts: ShiftDay[]
+  attendance: AttendanceRecord[]
   existing: ShiftRequest[]
   queue: QueuedRequest[]
   selected: string[]
@@ -47,11 +50,19 @@ type Tile = {
   selected: boolean
   requestable: boolean
   hasShift: boolean
+  worked: string | null
 }
 
 const shiftsByDay = computed(() => new Map(props.shifts.map((day) => [apiDateKey(day.BusinessDate), day])))
 const existingByDay = computed(() => new Map(props.existing.map((r) => [apiDateKey(r.BusinessDate), r])))
 const queuedByDay = computed(() => new Map(props.queue.map((q) => [q.date, q])))
+
+const workedByDay = computed(() => workedSecondsByDay(props.attendance))
+
+// Totals for the month on screen, so last month can be looked through the same way as this one.
+const summary = computed(() =>
+  summarizePeriod({ start: month.value, end: endOfMonth(month.value) }, props.shifts, props.attendance),
+)
 
 const blanks = computed(() => leadingBlankDays(month.value))
 
@@ -63,6 +74,7 @@ const tiles = computed<Tile[]>(() =>
     const queued = queuedByDay.value.get(key)
     const requestCode = existing?.TypeOfRequest ?? queued?.code ?? null
     const dayShifts = scheduled?.Shifts ?? []
+    const workedSeconds = workedByDay.value.get(key)
 
     return {
       key,
@@ -81,6 +93,7 @@ const tiles = computed<Tile[]>(() =>
       selected: props.selected.includes(key),
       requestable: props.canRequest(key),
       hasShift: dayShifts.length > 0,
+      worked: workedSeconds ? formatHours(workedSeconds / 3600) : null,
     }
   }),
 )
@@ -93,14 +106,15 @@ function tileClass(tile: Tile): Record<string, boolean> {
     selected: tile.selected,
     queued: tile.queued,
     requestable: tile.requestable,
-    inactive: !tile.requestable && !tile.hasShift && !tile.request,
+    'has-details': !tile.requestable && (tile.hasShift || Boolean(tile.worked)),
+    inactive: !tile.requestable && !tile.hasShift && !tile.request && !tile.worked,
     [`kind-${kind?.toLowerCase().replace('_', '-')}`]: Boolean(kind),
   }
 }
 
 function onClick(tile: Tile): void {
   if (tile.requestable) emit('toggle', tile.key)
-  else if (tile.hasShift) emit('details', tile.key)
+  else if (tile.hasShift || tile.worked) emit('details', tile.key)
 }
 </script>
 
@@ -111,6 +125,12 @@ function onClick(tile: Tile): void {
       <strong>{{ formatMonth(month) }}</strong>
       <button class="button icon" type="button" aria-label="Następny miesiąc" @click="shiftMonth(1)">→</button>
     </div>
+
+    <p class="totals">
+      <span>Przepracowane <strong>{{ formatHours(summary.actualHours) }}</strong></span>
+      <span>Zaplanowane <strong>{{ formatHours(summary.predictedHours) }}</strong></span>
+      <span>Zarobek <strong>{{ formatCurrency(summary.earnings) }}</strong></span>
+    </p>
 
     <div class="legend">
       <span><i class="dot kind-full-day"></i>Cały dzień</span>
@@ -131,6 +151,7 @@ function onClick(tile: Tile): void {
         <span v-if="tile.state !== null" class="state" title="Status wniosku">{{ tile.state }}</span>
         <span v-if="tile.shift" class="line">{{ tile.shift }}</span>
         <span v-if="tile.place" class="line muted">{{ tile.place }}</span>
+        <span v-if="tile.worked" class="line worked" title="Przepracowane netto">✓ {{ tile.worked }}</span>
         <span v-if="tile.request" class="line">{{ tile.queued ? '⏳ ' : '' }}{{ tile.request }}</span>
       </button>
     </div>
@@ -145,6 +166,29 @@ function onClick(tile: Tile): void {
   text-align: center;
   text-transform: capitalize;
   gap: 12px;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.totals strong {
+  color: var(--text);
+}
+
+.worked {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.tile.has-details {
+  cursor: pointer;
 }
 
 .legend {
