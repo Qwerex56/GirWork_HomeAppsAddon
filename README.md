@@ -9,7 +9,9 @@ Dodatek jest tylko dla **konta** (Moje aplikacje), nie dla domów.
 
 - **Podsumowanie:** przepracowane i zaplanowane godziny oraz zarobek w tym miesiącu, w tym tygodniu i w poprzednim
   miesiącu.
-- **Kalendarz zmian:** Twój grafik na miesiąc; kliknięcie dnia pokazuje, kto jest z Tobą na zmianie.
+- **Kalendarz zmian:** Twój grafik na miesiąc z sumą godzin i zarobku dla oglądanego miesiąca (także poprzedniego);
+  miniony dzień pokazuje przepracowane godziny. Kliknięcie dnia pokazuje zmianę od–do, wejście–wyjście, przerwy, czas netto
+  i kto jest z Tobą na zmianie.
 - **Wnioski o zmianę:** zaznacz dni, wybierz typ (dzień pracujący, wolny, godziny pracy, nie przed lub nie po godzinie) i wyślij; lista wysłanych wniosków
   z możliwością usunięcia.
 - **Widżet w Moich aplikacjach:** mały (godziny w tym miesiącu), średni (do tego plan, zarobek i następna zmiana)
@@ -47,7 +49,7 @@ npm run check   # sprawdzenia, które robi HomeApps przy dodawaniu
 npm run pack    # addon.zip z SHA-256
 ```
 
-Wydanie: podnieś `version` w `public/homemix.json`, commit, `git tag v1.1.0 && git push origin v1.1.0`. Workflow
+Wydanie: podnieś `version` w `public/homemix.json`, commit, `git tag v1.2.1 && git push origin v1.2.1`. Workflow
 `.github/workflows/release.yml` sprawdza, że tag zgadza się z wersją, i dołącza `addon.zip` do wydania. Przewodnik:
 [docs/homemix-authoring.md](https://github.com/Qwerex56/HomeApps/blob/master/docs/homemix-authoring.md).
 

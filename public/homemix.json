@@ -1,7 +1,7 @@
 {
   "homemixVersion": 1,
   "id": "gir-czas-pracy",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "requires": { "homeApps": "2.4.0" },
   "name": { "pl": "Czas pracy GIR", "en": "GIR work time" },
   "description": {

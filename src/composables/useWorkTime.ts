@@ -1,17 +1,18 @@
 import { ref } from 'vue'
 import * as api from '../api/client'
-import type { ShiftDay } from '../api/types'
+import type { AttendanceRecord, ShiftDay } from '../api/types'
 import { addDays, endOfMonth, startOfMonth, startOfWeek } from '../domain/dates'
 import { summarizePeriod, type PeriodSummary } from '../domain/hours'
 import { errorMessage, useSession } from './useSession'
 
 const EMPTY: PeriodSummary = { actualHours: 0, predictedHours: 0, earnings: 0 }
 
-/** Worked and planned hours plus the schedule shown in the calendar. */
+/** Worked and planned hours plus the schedule shown in the calendar (attendance from the previous month on). */
 export function useWorkTime() {
   const { withToken } = useSession()
 
   const shifts = ref<ShiftDay[]>([])
+  const attendance = ref<AttendanceRecord[]>([])
   const month = ref(EMPTY)
   const week = ref(EMPTY)
   const previousMonth = ref(EMPTY)
@@ -29,17 +30,18 @@ export function useWorkTime() {
     const weekStart = startOfWeek(today)
 
     try {
-      const [schedule, attendance] = await withToken((token) =>
+      const [schedule, records] = await withToken((token) =>
         Promise.all([api.fetchShifts(token), api.fetchAttendance(token, previousMonthStart)]),
       )
 
       shifts.value = schedule
-      month.value = summarizePeriod({ start: monthStart, end: endOfMonth(today) }, schedule, attendance)
-      week.value = summarizePeriod({ start: weekStart, end: addDays(weekStart, 6) }, schedule, attendance)
+      attendance.value = records
+      month.value = summarizePeriod({ start: monthStart, end: endOfMonth(today) }, schedule, records)
+      week.value = summarizePeriod({ start: weekStart, end: addDays(weekStart, 6) }, schedule, records)
       previousMonth.value = summarizePeriod(
         { start: previousMonthStart, end: endOfMonth(previousMonthStart) },
         schedule,
-        attendance,
+        records,
       )
       lastUpdated.value = new Date().toLocaleString('pl-PL')
     } catch (e) {
@@ -49,5 +51,5 @@ export function useWorkTime() {
     }
   }
 
-  return { shifts, month, week, previousMonth, lastUpdated, isLoading, error, load }
+  return { shifts, attendance, month, week, previousMonth, lastUpdated, isLoading, error, load }
 }
