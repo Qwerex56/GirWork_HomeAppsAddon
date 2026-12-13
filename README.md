@@ -49,7 +49,7 @@ npm run check   # sprawdzenia, które robi HomeApps przy dodawaniu
 npm run pack    # addon.zip z SHA-256
 ```
 
-Wydanie: podnieś `version` w `public/homemix.json`, commit, `git tag v1.2.0 && git push origin v1.2.0`. Workflow
+Wydanie: podnieś `version` w `public/homemix.json`, commit, `git tag v1.2.1 && git push origin v1.2.1`. Workflow
 `.github/workflows/release.yml` sprawdza, że tag zgadza się z wersją, i dołącza `addon.zip` do wydania. Przewodnik:
 [docs/homemix-authoring.md](https://github.com/Qwerex56/HomeApps/blob/master/docs/homemix-authoring.md).
 
