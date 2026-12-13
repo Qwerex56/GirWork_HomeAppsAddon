@@ -7,10 +7,12 @@ window.addEventListener('pointerdown', (event) => (lastPointerY = event.pageY), 
 import { onMounted, ref } from 'vue'
 import type { ShiftDetail } from '../api/types'
 import { formatLongDate, formatTime } from '../domain/dates'
+import { formatDuration, type DayStats } from '../domain/hours'
 import { colleagueName, initials, isShiftManager, sortColleagues } from '../domain/roster'
 
 defineProps<{
   date: string
+  stats: DayStats
   details: ShiftDetail[]
   isLoading: boolean
   error: string
@@ -36,9 +38,17 @@ const hours = (start?: string | null, end?: string | null) =>
         <button class="button small" type="button" @click="emit('close')">Zamknij</button>
       </header>
 
+      <dl class="day">
+        <dt>Zmiana</dt><dd>{{ stats.planned ?? '—' }}</dd>
+        <dt>Przepracowane netto</dt><dd>{{ stats.workedHours === null ? '—' : formatDuration(stats.workedHours) }}</dd>
+        <template v-if="stats.breakHours !== null">
+          <dt title="Długość zmiany minus czas netto">Przerwa (szacunek)</dt><dd>{{ formatDuration(stats.breakHours) }}</dd>
+        </template>
+      </dl>
+
       <p v-if="isLoading" class="muted">Ładowanie…</p>
       <p v-else-if="error" class="error">{{ error }}</p>
-      <p v-else-if="details.length === 0" class="muted">Brak szczegółów dla tego dnia.</p>
+      <p v-else-if="details.length === 0" class="muted">Brak listy osób na tej zmianie.</p>
 
       <template v-else>
         <article v-for="shift in details" :key="shift.Id" class="shift">
@@ -98,6 +108,25 @@ header {
 
 h3 {
   margin: 0;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.day dt {
+  color: var(--muted);
+}
+
+.day dd {
+  margin: 0;
+  font-weight: 600;
 }
 
 .shift + .shift {

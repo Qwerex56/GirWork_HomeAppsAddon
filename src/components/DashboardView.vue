@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useSession } from '../composables/useSession'
 import { useShiftDetails } from '../composables/useShiftDetails'
 import { useShiftRequests } from '../composables/useShiftRequests'
 import { useWorkTime } from '../composables/useWorkTime'
+import { dayStats } from '../domain/hours'
 import CalendarGrid from './CalendarGrid.vue'
 import RequestForm from './RequestForm.vue'
 import RequestLists from './RequestLists.vue'
@@ -20,6 +21,10 @@ function refresh(): Promise<unknown> {
 }
 
 onMounted(refresh)
+
+const selectedDayStats = computed(() =>
+  dayStats(shiftDetails.date.value ?? '', workTime.shifts.value, workTime.attendance.value),
+)
 </script>
 
 <template>
@@ -57,6 +62,7 @@ onMounted(refresh)
 
     <CalendarGrid
       :shifts="workTime.shifts.value"
+      :attendance="workTime.attendance.value"
       :existing="requests.existing.value"
       :queue="requests.queue.value"
       :selected="requests.selected.value"
@@ -79,6 +85,7 @@ onMounted(refresh)
     <ShiftDetailsModal
       v-if="shiftDetails.date.value"
       :date="shiftDetails.date.value"
+      :stats="selectedDayStats"
       :details="shiftDetails.details.value"
       :is-loading="shiftDetails.isLoading.value"
       :error="shiftDetails.error.value"
