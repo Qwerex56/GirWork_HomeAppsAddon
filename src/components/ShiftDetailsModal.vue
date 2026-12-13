@@ -39,10 +39,15 @@ const hours = (start?: string | null, end?: string | null) =>
       </header>
 
       <dl class="day">
-        <dt>Zmiana</dt><dd>{{ stats.planned ?? '—' }}</dd>
-        <dt>Przepracowane netto</dt><dd>{{ stats.workedHours === null ? '—' : formatDuration(stats.workedHours) }}</dd>
-        <template v-if="stats.breakHours !== null">
-          <dt title="Długość zmiany minus czas netto">Przerwa (szacunek)</dt><dd>{{ formatDuration(stats.breakHours) }}</dd>
+        <dt>Zmiana (plan)</dt><dd>{{ stats.planned ?? '—' }}</dd>
+        <template v-if="stats.workedHours !== null">
+          <dt>Wejście–wyjście</dt><dd>{{ stats.clocked ?? '—' }}</dd>
+          <dt>Przerwa</dt>
+          <dd>
+            {{ stats.breakHours ? formatDuration(stats.breakHours) : 'brak' }}
+            <small v-if="stats.breaks.length" class="muted">({{ stats.breaks.join(', ') }})</small>
+          </dd>
+          <dt>Przepracowane netto</dt><dd>{{ formatDuration(stats.workedHours) }}</dd>
         </template>
       </dl>
 

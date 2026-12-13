@@ -10,7 +10,7 @@ Dodatek jest tylko dla **konta** (Moje aplikacje), nie dla domów.
 - **Podsumowanie:** przepracowane i zaplanowane godziny oraz zarobek w tym miesiącu, w tym tygodniu i w poprzednim
   miesiącu.
 - **Kalendarz zmian:** Twój grafik na miesiąc z sumą godzin i zarobku dla oglądanego miesiąca (także poprzedniego);
-  miniony dzień pokazuje przepracowane godziny. Kliknięcie dnia pokazuje zmianę od–do, czas netto, przerwę (szacunek)
+  miniony dzień pokazuje przepracowane godziny. Kliknięcie dnia pokazuje zmianę od–do, wejście–wyjście, przerwy, czas netto
   i kto jest z Tobą na zmianie.
 - **Wnioski o zmianę:** zaznacz dni, wybierz typ (dzień pracujący, wolny, godziny pracy, nie przed lub nie po godzinie) i wyślij; lista wysłanych wniosków
   z możliwością usunięcia.

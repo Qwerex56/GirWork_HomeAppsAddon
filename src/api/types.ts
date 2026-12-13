@@ -13,9 +13,20 @@ export type ShiftDay = {
   Shifts: Shift[]
 }
 
+export type AttendanceBreak = {
+  BreakInDate?: string | null
+  BreakOutDate?: string | null
+  /** Seconds. */
+  TotalTime?: number | null
+}
+
+/** One clock-in: entry and exit times, breaks, and the net time in seconds. */
 export type AttendanceRecord = {
   BusinessDate: string
+  EntryDate?: string | null
+  ExitDate?: string | null
   NetComputableTime?: number | null
+  Breaks?: AttendanceBreak[] | null
 }
 
 export type ShiftRequest = {
